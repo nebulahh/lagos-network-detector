@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3F6F3">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Check whether MTN, Airtel, Glo or T2 is likely to work in a Lagos area, with evidence and confidence.">
+  <title>Check coverage: NetWatch Lagos</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/style.css?v=6">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/check.js?v=2" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="NetWatch Lagos home">
+        <svg class="brand-mark" aria-hidden="true"><use href="/icons.svg#signal"></use></svg>
+        <span class="brand-word">NetWatch<span class="brand-city">Lagos</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a class="nav-link nav-link--active" href="/check.html" aria-current="page">Check</a>
+        <a class="nav-link nav-link--accent" href="/report.html">Report</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" hidden>
+    <div class="container demo-inner">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#info"></use></svg>
+      <span><strong>Demo data.</strong> These reports are simulated.</span>
+    </div>
+  </div>
+
+  <main id="main" class="container container--wide page-check">
+    <a class="back-link" href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg> Back</a>
+
+    <section class="page-head page-head--tight">
+      <p class="eyebrow">Before you travel</p>
+      <h1>Will your network work there?</h1>
+      <p class="lede">Choose an area and carrier to see nearby reports, confidence and any active NCC incident.</p>
+    </section>
+
+    <form id="check-form" class="panel check-form check-form--page" novalidate>
+      <div class="field">
+        <label for="check-area">Area</label>
+        <div class="input-shell">
+          <svg class="icon input-icon" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
+          <input id="check-area" name="area_name" type="text" list="area-list" placeholder="e.g. Ikeja, Agege, Lekki" autocomplete="off" autocapitalize="words" enterkeyhint="search">
+          <button id="check-locate" class="icon-button" type="button" aria-label="Use my current location" title="Use my current location">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#map-pin"></use></svg>
+          </button>
+        </div>
+        <datalist id="area-list"></datalist>
+        <p id="check-location-note" class="field-hint">Enter an area or use your current location.</p>
+        <input type="hidden" id="check-lat" name="lat">
+        <input type="hidden" id="check-lon" name="lon">
+      </div>
+
+      <fieldset class="field field--flush">
+        <legend>Carrier</legend>
+        <div class="carrier-row" role="radiogroup" aria-label="Carrier">
+          <label class="carrier-chip" data-carrier="MTN">
+            <input type="radio" name="carrier" value="MTN" checked>
+            <span class="carrier-dot"></span><span class="carrier-label">MTN</span>
+          </label>
+          <label class="carrier-chip" data-carrier="Airtel">
+            <input type="radio" name="carrier" value="Airtel">
+            <span class="carrier-dot"></span><span class="carrier-label">Airtel</span>
+          </label>
+          <label class="carrier-chip" data-carrier="Glo">
+            <input type="radio" name="carrier" value="Glo">
+            <span class="carrier-dot"></span><span class="carrier-label">Glo</span>
+          </label>
+          <label class="carrier-chip" data-carrier="T2">
+            <input type="radio" name="carrier" value="T2">
+            <span class="carrier-dot"></span><span class="carrier-label">T2</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <button id="check-submit" class="btn btn-primary btn-block" type="submit">
+        Check coverage
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg>
+      </button>
+    </form>
+
+    <section id="result-region" class="result-region" aria-live="polite" aria-busy="false">
+      <div id="result-empty" class="empty-state">
+        <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#signal"></use></svg></span>
+        <h2>Choose an area and carrier</h2>
+        <p>We show a risk level when there are enough reports.</p>
+        <div class="empty-chips">
+          <button class="chip-button" type="button" data-demo-check="Ikeja|MTN">Try Ikeja · MTN</button>
+          <button class="chip-button" type="button" data-demo-check="Agege|MTN">Try Agege · MTN</button>
+          <button class="chip-button" type="button" data-demo-check="Yaba|T2">Try Yaba · T2</button>
+        </div>
+      </div>
+
+      <div id="result-loading" class="skeleton-card" hidden aria-hidden="true">
+        <div class="skeleton skeleton--sm"></div>
+        <div class="skeleton skeleton--lg"></div>
+        <div class="skeleton skeleton--md"></div>
+        <div class="skeleton-row"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+        <div class="skeleton skeleton--md"></div>
+      </div>
+
+      <div id="result-error" class="form-error" role="alert" hidden></div>
+      <div id="result-content"></div>
+    </section>
+
+    <section class="note-card" aria-labelledby="how-to-read">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#info"></use></svg>
+      <div>
+        <h2 id="how-to-read">How to read this</h2>
+        <p>The counts show reports of working service and problems. The risk level compares problem reports with all reports. Fewer than three nearby reports means there is not enough data for a risk level. Structural means problem reports recur across three or more weeks. Temporary means reports are recent or an NCC incident is active.</p>
+      </div>
+    </section>
+  </main>
+
+  <template id="result-template">
+    <article class="result-card" id="result-card">
+      <div class="result-top">
+        <div class="result-heading">
+          <span class="result-icon" data-icon-wrap><svg class="icon" aria-hidden="true"><use href="/icons.svg#signal-low"></use></svg></span>
+          <div>
+            <p class="result-kicker"><span data-carrier></span> <span class="dot-sep" aria-hidden="true">·</span> <span data-area></span></p>
+            <h2 class="verdict" data-verdict tabindex="-1"></h2>
+          </div>
+        </div>
+        <div class="signal-meter" data-meter aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <p class="result-type" data-type></p>
+
+      <div class="badge-row">
+        <span class="badge" data-risk-badge></span>
+        <span class="badge badge--muted" data-confidence-badge></span>
+        <span class="badge badge--demo" data-demo-badge hidden>Simulated data</span>
+      </div>
+
+      <dl class="evidence-grid">
+        <div><dt>Reports nearby</dt><dd data-count></dd></div>
+        <div><dt>Working normally</dt><dd data-working-count></dd></div>
+        <div><dt>Problem reports</dt><dd data-problem-count></dd></div>
+        <div><dt>Latest report</dt><dd data-latest></dd></div>
+        <div><dt>Confidence</dt><dd data-confidence></dd></div>
+      </dl>
+
+      <div class="incident-panel" data-incident hidden>
+        <div class="incident-head">
+          <span class="incident-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"></use></svg></span>
+          <div>
+            <strong>Official NCC outage active</strong>
+            <p data-incident-title></p>
+          </div>
+        </div>
+        <dl class="incident-meta">
+          <div><dt>Cause</dt><dd data-incident-cause></dd></div>
+          <div><dt>Started</dt><dd data-incident-started></dd></div>
+          <div><dt>Expected back</dt><dd data-incident-eta></dd></div>
+        </dl>
+      </div>
+
+      <p class="no-incident" data-no-incident>
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"></use></svg>
+        <span>No official NCC outage listed for this area.</span>
+      </p>
+
+      <p class="coverage-note" data-coverage></p>
+
+      <details class="tower-detail" data-tower-wrap hidden>
+        <summary>Tower records</summary>
+        <p data-tower></p>
+        <p class="attribution-line">OpenCellID records may be incomplete. Tower locations do not guarantee coverage.</p>
+      </details>
+
+      <div class="result-actions">
+        <a class="btn btn-secondary" data-report-link href="/report.html">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#flag"></use></svg>
+          Report here
+        </a>
+        <button class="btn btn-ghost" type="button" data-copy-link>
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#external"></use></svg>
+          Copy link
+        </button>
+      </div>
+
+      <p class="result-provenance">
+        <span data-provenance></span>
+        <span data-scored></span>
+      </p>
+    </article>
+  </template>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/check.html">Check an area</a>
+        <a href="/report.html">Report a problem</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/admin.html">Operator</a>
+      </nav>
+      <p class="attribution">Tower data: <a href="https://opencellid.org" target="_blank" rel="noopener noreferrer">OpenCellID</a>, CC BY-SA 4.0. Incidents: NCC Major Outages Portal.</p>
+      <p class="disclaimer">Not affiliated with the NCC or any carrier.</p>
+      <p class="copyright">© <span data-year>2026</span> NetWatch Lagos</p>
+    </div>
+  </footer>
+</body>
+</html>

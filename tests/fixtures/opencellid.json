@@ -1,0 +1,61 @@
+{
+  "count": 5,
+  "cells": [
+    {
+      "lat": 6.6018,
+      "lon": 3.3515,
+      "mcc": 621,
+      "mnc": 30,
+      "lac": 100,
+      "cellid": 1001,
+      "averageSignalStrength": -71,
+      "range": 1200,
+      "samples": 9,
+      "radio": "LTE"
+    },
+    {
+      "lat": 6.55,
+      "lon": 3.34,
+      "mcc": 621,
+      "mnc": 20,
+      "lac": 101,
+      "cellid": 1002,
+      "range": 900,
+      "samples": 4,
+      "radio": "UMTS"
+    },
+    {
+      "lat": 6.45,
+      "lon": 3.5,
+      "mcc": 621,
+      "mnc": 60,
+      "lac": 102,
+      "cellid": 1003,
+      "range": 1800,
+      "samples": 2,
+      "radio": "LTE"
+    },
+    {
+      "lat": 9.0579,
+      "lon": 7.4951,
+      "mcc": 621,
+      "mnc": 30,
+      "lac": 103,
+      "cellid": 1999,
+      "range": 1000,
+      "samples": 3,
+      "radio": "LTE"
+    },
+    {
+      "lat": 6.5,
+      "lon": 3.4,
+      "mcc": 621,
+      "mnc": 99,
+      "lac": 104,
+      "cellid": 1888,
+      "range": 500,
+      "samples": 1,
+      "radio": "LTE"
+    }
+  ]
+}

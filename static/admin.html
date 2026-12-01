@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3F6F3">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="NetWatch Lagos operator dashboard.">
+  <title>Operator: NetWatch Lagos</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css?v=6">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="NetWatch Lagos home">
+        <svg class="brand-mark" aria-hidden="true"><use href="/icons.svg#signal"></use></svg>
+        <span class="brand-word">NetWatch<span class="brand-city">Lagos</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a class="nav-link" href="/check.html">Check</a>
+        <a class="nav-link nav-link--accent" href="/report.html">Report</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" hidden>
+    <div class="container demo-inner">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#info"></use></svg>
+      <span><strong>Demo data.</strong> These reports are simulated.</span>
+    </div>
+  </div>
+
+  <main id="main" class="container container--wide page-admin">
+    <a class="back-link" href="/"><svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg> Back</a>
+
+    <section class="page-head page-head--tight">
+      <p class="eyebrow">Operator view</p>
+      <h1>Health and reports.</h1>
+      <p class="lede">Report counts, job status and recent submissions.</p>
+    </section>
+
+    <section id="admin-gate" class="panel gate-card" hidden>
+      <h2>Admin key required</h2>
+      <p>Enter the <code>ADMIN_API_KEY</code> value to view reports and run jobs.</p>
+      <form id="admin-key-form">
+        <label for="admin-key">Admin key</label>
+        <input id="admin-key" name="admin_key" type="password" autocomplete="current-password" required>
+        <button class="btn btn-primary btn-block" type="submit">Open dashboard</button>
+      </form>
+      <p class="field-hint">The key stays in this browser tab and is not sent to the database.</p>
+    </section>
+
+    <div id="admin-error" class="form-error" role="alert" hidden></div>
+
+    <div id="admin-dashboard" hidden>
+      <p id="admin-warning" class="warning-strip" hidden></p>
+      <p id="admin-summary" class="meta-status" role="status"></p>
+
+      <section class="admin-section" aria-labelledby="counts-title">
+        <div class="section-heading section-heading--row">
+          <h2 id="counts-title">Reports</h2>
+          <span class="small-muted" id="server-time"></span>
+        </div>
+        <div class="stat-grid" id="stat-grid">
+          <div class="stat-card"><span class="stat-label">Total</span><strong data-stat="total_reports">Not available</strong></div>
+          <div class="stat-card"><span class="stat-label">Past 24 hours</span><strong data-stat="reports_last_24h">N/A</strong></div>
+          <div class="stat-card"><span class="stat-label">Past 7 days</span><strong data-stat="reports_last_7d">N/A</strong></div>
+          <div class="stat-card"><span class="stat-label">Past 30 days</span><strong data-stat="reports_last_30d">N/A</strong></div>
+        </div>
+        <div class="split-grid">
+          <div class="mini-panel">
+            <h3>By carrier</h3>
+            <ul class="kv-list" id="carrier-list"></ul>
+          </div>
+          <div class="mini-panel">
+            <h3>By issue</h3>
+            <ul class="kv-list" id="issue-list"></ul>
+          </div>
+        </div>
+        <div class="split-grid">
+          <div class="mini-panel">
+            <h3>Data state</h3>
+            <ul class="kv-list" id="data-state-list"></ul>
+          </div>
+          <div class="mini-panel">
+            <h3>Coverage context</h3>
+            <ul class="kv-list" id="context-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-section" aria-labelledby="sync-title">
+        <div class="section-heading section-heading--row">
+          <h2 id="sync-title">Sync health</h2>
+          <button id="refresh-status" class="btn btn-ghost btn-small" type="button">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#refresh"></use></svg> Refresh
+          </button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Job</th><th>Status</th><th>Last finish</th><th>Records</th><th>Error</th></tr></thead>
+            <tbody id="sync-body"></tbody>
+          </table>
+        </div>
+        <div class="job-actions" id="job-actions">
+          <button class="btn btn-secondary btn-small" type="button" data-job="scoring">Run scoring</button>
+          <button class="btn btn-secondary btn-small" type="button" data-job="ncc">Sync NCC</button>
+          <button class="btn btn-secondary btn-small" type="button" data-job="towers">Sync towers</button>
+          <button class="btn btn-secondary btn-small" type="button" data-job="retention">Run retention</button>
+        </div>
+        <p id="job-message" class="field-hint" role="status"></p>
+      </section>
+
+      <section class="admin-section" aria-labelledby="recent-title">
+        <div class="section-heading section-heading--row">
+          <h2 id="recent-title">Recent reports</h2>
+          <span class="small-muted">No names, hashes, or coordinates</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Carrier</th><th>Issue</th><th>Area</th><th>Channel</th><th>Occurred</th></tr></thead>
+            <tbody id="recent-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/check.html">Check an area</a>
+        <a href="/report.html">Report a problem</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/admin.html">Operator</a>
+      </nav>
+      <p class="attribution">Recent reports omit hashes, coordinates and raw identifiers. Set <code>ADMIN_API_KEY</code> before public use.</p>
+      <p class="copyright">© <span data-year>2026</span> NetWatch Lagos</p>
+    </div>
+  </footer>
+</body>
+</html>

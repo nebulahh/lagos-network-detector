@@ -1,0 +1,43 @@
+# Render Blueprint for NetWatch Lagos.
+#
+# IMPORTANT: Render's free web plan has an ephemeral filesystem and sleeps.
+# SQLite would be lost on restart/deploy. This blueprint therefore uses the
+# Starter plan + a 1 GB persistent disk. For a genuinely free always-on option,
+# use an Always Free VM with Docker and a persistent volume instead (see README).
+services:
+  - type: web
+    name: netwatch-lagos
+    runtime: docker
+    plan: starter
+    region: frankfurt
+    healthCheckPath: /health
+    autoDeploy: true
+    disk:
+      name: netwatch-data
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:////data/netwatch.db
+      - key: DEMO_MODE
+        value: "false"
+      - key: SCHEDULER_ENABLED
+        value: "true"
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: REPORTER_HASH_SECRET
+        generateValue: true
+      - key: ADMIN_API_KEY
+        generateValue: true
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: PRIVACY_CONTACT_EMAIL
+        sync: false
+      - key: NOMINATIM_USER_AGENT
+        sync: false
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: TELEGRAM_MODE
+        value: "off"
+      - key: OPENCELLID_API_KEY
+        sync: false

@@ -1,0 +1,40 @@
+# Python
+.venv/
+.venv*/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Databases and local data
+*.db
+*.db-wal
+*.db-shm
+netwatch.db*
+pytest-data/
+.tmp/
+tmp/
+tmp*/
+pip-*/
+pytest-cache-files-*/
+pytest-run/
+tmp*.pem
+get-pip.py
+ncc.html
+
+# Logs, OS/editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local test/smoke artifacts
+smoke-*.json

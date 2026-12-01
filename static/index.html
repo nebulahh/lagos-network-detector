@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en-NG">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#F3F6F3">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Check whether MTN, Airtel, Glo or T2 is likely to work in a Lagos area before you travel. Crowdsourced, no account needed.">
+  <title>NetWatch Lagos: Check your signal before you travel</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/css/style.css?v=6">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/home.js" defer></script>
+</head>
+<body class="page-home">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="NetWatch Lagos home">
+        <svg class="brand-mark" aria-hidden="true" focusable="false"><use href="/icons.svg#signal"></use></svg>
+        <span class="brand-word">NetWatch<span class="brand-city">Lagos</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Main">
+        <a class="nav-link" href="/check.html">Check</a>
+        <a class="nav-link nav-link--accent" href="/report.html">Report</a>
+      </nav>
+    </div>
+  </header>
+
+  <div id="demo-banner" class="demo-banner" hidden>
+    <div class="container demo-inner">
+      <svg class="icon" aria-hidden="true"><use href="/icons.svg#info"></use></svg>
+      <span><strong>Demo data.</strong> These reports are simulated.</span>
+    </div>
+  </div>
+
+  <main id="main" class="container container--wide">
+    <div class="home-intro">
+    <section class="hero">
+      <p class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Service reports from Lagos users</p>
+      <h1>Check your carrier before you travel.</h1>
+      <p class="lede">See what people nearby report for each carrier, and how recent those reports are.</p>
+    </section>
+
+    <section class="panel check-panel" aria-labelledby="quick-check-title">
+      <h2 id="quick-check-title" class="panel-title">Check coverage</h2>
+      <form id="quick-check" class="check-form" action="/check.html" method="get">
+        <div class="field">
+          <label for="home-area">Where are you going?</label>
+          <div class="input-shell">
+            <svg class="icon input-icon" aria-hidden="true"><use href="/icons.svg#search"></use></svg>
+            <input id="home-area" name="area_name" type="text" list="area-list" placeholder="e.g. Ikeja, Lekki, Surulere" autocomplete="off" autocapitalize="words" enterkeyhint="search">
+            <button id="home-locate" class="icon-button" type="button" aria-label="Use my current location" title="Use my current location">
+              <svg class="icon" aria-hidden="true"><use href="/icons.svg#map-pin"></use></svg>
+            </button>
+          </div>
+          <datalist id="area-list"></datalist>
+          <p id="home-location-note" class="field-hint">Enter an area or use your current location.</p>
+        </div>
+        <input type="hidden" id="home-lat" name="lat">
+        <input type="hidden" id="home-lon" name="lon">
+
+        <fieldset class="field">
+          <legend>Your carrier</legend>
+          <div class="carrier-row" role="radiogroup" aria-label="Carrier">
+            <label class="carrier-chip" data-carrier="MTN">
+              <input type="radio" name="carrier" value="MTN" checked>
+              <span class="carrier-dot"></span>
+              <span class="carrier-label">MTN</span>
+            </label>
+            <label class="carrier-chip" data-carrier="Airtel">
+              <input type="radio" name="carrier" value="Airtel">
+              <span class="carrier-dot"></span>
+              <span class="carrier-label">Airtel</span>
+            </label>
+            <label class="carrier-chip" data-carrier="Glo">
+              <input type="radio" name="carrier" value="Glo">
+              <span class="carrier-dot"></span>
+              <span class="carrier-label">Glo</span>
+            </label>
+            <label class="carrier-chip" data-carrier="T2">
+              <input type="radio" name="carrier" value="T2">
+              <span class="carrier-dot"></span>
+              <span class="carrier-label">T2</span>
+            </label>
+          </div>
+          <p class="field-hint">T2 was formerly 9mobile.</p>
+        </fieldset>
+
+        <button class="btn btn-primary btn-block" type="submit">
+          Check coverage
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#arrow-right"></use></svg>
+        </button>
+      </form>
+      <div class="panel-foot">
+        <a href="/report.html">Having trouble now? Report it</a>
+        <span>No account needed</span>
+      </div>
+    </section>
+
+    <p id="meta-status" class="meta-status" role="status" aria-live="polite"></p>
+    </div>
+
+    <section class="section" aria-labelledby="what-title">
+      <div class="section-heading">
+        <p class="eyebrow">How to read the result</p>
+        <h2 id="what-title">Reports show patterns, not guarantees.</h2>
+      </div>
+      <div class="preview-grid">
+        <article class="preview-card">
+          <span class="state-icon state-icon--warning"><svg class="icon" aria-hidden="true"><use href="/icons.svg#layers"></use></svg></span>
+          <h3>Structural weakness</h3>
+          <p>Reports recur across several weeks.</p>
+        </article>
+        <article class="preview-card">
+          <span class="state-icon state-icon--danger"><svg class="icon" aria-hidden="true"><use href="/icons.svg#zap-off"></use></svg></span>
+          <h3>Temporary outage</h3>
+          <p>Recent reports or an active NCC incident point to a temporary problem.</p>
+        </article>
+        <article class="preview-card">
+          <span class="state-icon"><svg class="icon" aria-hidden="true"><use href="/icons.svg#signal-low"></use></svg></span>
+          <h3>Not enough data yet</h3>
+          <p>Fewer than three nearby reports is not enough to show a risk level.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section how-section" aria-labelledby="how-title">
+      <div class="section-heading">
+        <p class="eyebrow">How it works</p>
+        <h2 id="how-title">How it works</h2>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="step-number">01</span>
+          <div><h3>Users report</h3><p>They choose a carrier, problem, area and time. No account is needed.</p></div>
+        </li>
+        <li>
+          <span class="step-number">02</span>
+          <div><h3>We classify reports</h3><p>We show recurring reports, recent bursts and official incidents separately.</p></div>
+        </li>
+        <li>
+          <span class="step-number">03</span>
+          <div><h3>You check an area</h3><p>See the report count, latest report and confidence.</p></div>
+        </li>
+      </ol>
+      <div class="source-note">
+        <svg class="icon" aria-hidden="true"><use href="/icons.svg#shield"></use></svg>
+        <p>Official incidents come from the <a href="https://uptime.com/statuspage/ncc" target="_blank" rel="noopener noreferrer">NCC Major Outages Portal</a>. Tower records come from <a href="https://opencellid.org" target="_blank" rel="noopener noreferrer">OpenCellID</a>. Both sources can be incomplete.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <nav class="footer-links" aria-label="Footer">
+        <a href="/check.html">Check an area</a>
+        <a href="/report.html">Report a problem</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/admin.html">Operator</a>
+      </nav>
+      <p class="attribution">Tower data: <a href="https://opencellid.org" target="_blank" rel="noopener noreferrer">OpenCellID</a>, CC BY-SA 4.0. Incidents: NCC Major Outages Portal.</p>
+      <p class="disclaimer">Not affiliated with the NCC or any carrier.</p>
+      <p class="copyright">© <span data-year>2026</span> NetWatch Lagos</p>
+    </div>
+  </footer>
+</body>
+</html>
