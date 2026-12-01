@@ -105,15 +105,18 @@ The local Lagos area list is used first. Nominatim is a rate limited fallback fo
 
 Tests use local fixtures. They do not call external services.
 
-## Deployment
+## Free deployment preview
 
-Docker files are included. For a local container, run:
+The Render Blueprint uses the free web service plan and needs a PostgreSQL URL from a database provider. It does not create a Render disk or a Render database. Render's free web service sleeps after 15 minutes without requests, and its local files are erased on restarts and deploys. Keep the database outside Render so reports persist. The app scheduler only runs while the web service is awake, so scheduled updates may be delayed.
 
-```powershell
-docker compose up --build
-```
+1. Create a free PostgreSQL project with a provider such as Neon. Check its current plan and usage limits before creating it. Do not add a payment method or upgrade.
+2. In Render, choose **New**, then **Blueprint**, and connect this GitHub repository. Confirm the service plan says **Free** before creating it. Stop if Render asks for payment details or shows a paid plan.
+3. When Render asks for `DATABASE_URL`, paste the database provider's PostgreSQL connection URL. Keep it private. The app accepts `postgresql://` URLs with `sslmode=require`.
+4. Deploy and open `/health`. Check that it returns `{"status":"ok"}`.
 
-Use persistent storage for the SQLite database. A host that sleeps may miss scheduled jobs. For production, use an always running service or an external scheduler. Review `ADMIN_API_KEY`, `REPORTER_HASH_SECRET`, `PUBLIC_BASE_URL`, the privacy contact and the Nominatim contact before launch.
+The first deployment needs only `DATABASE_URL`. The Blueprint generates the report hash secret and admin key. Demo data, Telegram, geocoding requests and automated OpenCellID downloads are off by default. Free hosting can sleep, so it is suitable for a preview and may take about a minute to wake. Do not treat this setup as an always available public service.
+
+For local containers, run `docker compose up --build` and retain the mounted database folder.
 
 ## Privacy
 

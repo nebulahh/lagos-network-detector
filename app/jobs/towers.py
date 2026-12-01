@@ -16,6 +16,7 @@ from typing import Any
 
 import httpx
 from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert as postgresql_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -100,7 +101,8 @@ async def _upsert_rows(
     if not rows:
         return
     values = [{**row, "last_refreshed": refreshed_at, "data_source": "opencellid"} for row in rows]
-    stmt = sqlite_insert(Tower).values(values)
+    insert = postgresql_insert if session.bind and session.bind.dialect.name == "postgresql" else sqlite_insert
+    stmt = insert(Tower).values(values)
     stmt = stmt.on_conflict_do_update(
         index_elements=["cell_id", "mcc", "mnc"],
         set_={

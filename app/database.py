@@ -6,6 +6,7 @@ from collections.abc import AsyncGenerator
 from typing import Any
 
 from sqlalchemy import event, inspect
+from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -30,6 +31,17 @@ def _engine_kwargs(url: str) -> dict[str, Any]:
     kwargs: dict[str, Any] = {"echo": get_settings().debug, "pool_pre_ping": True}
     if url.startswith("sqlite"):
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
+    elif url.startswith(("postgres://", "postgresql://", "postgresql+asyncpg://")):
+        parsed = make_url(url)
+        query = dict(parsed.query)
+        sslmode = query.pop("sslmode", None)
+        # Neon includes these libpq options in its connection URL. asyncpg
+        # uses `ssl` and does not accept libpq's `sslmode` or `channel_binding`.
+        query.pop("channel_binding", None)
+        kwargs["connect_args"] = (
+            {"ssl": True} if sslmode in {"require", "verify-ca", "verify-full"} else {}
+        )
+        kwargs["url"] = parsed.set(drivername="postgresql+asyncpg", query=query)
     return kwargs
 
 
@@ -38,7 +50,9 @@ def get_engine() -> AsyncEngine:
     global _engine
     if _engine is None:
         settings = get_settings()
-        _engine = create_async_engine(settings.database_url, **_engine_kwargs(settings.database_url))
+        engine_kwargs = _engine_kwargs(settings.database_url)
+        engine_url = engine_kwargs.pop("url", settings.database_url)
+        _engine = create_async_engine(engine_url, **engine_kwargs)
 
         if settings.database_url.startswith("sqlite"):
 
