@@ -10,7 +10,9 @@ services:
     autoDeploy: true
     envVars:
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: netwatch-db
+          property: connectionString
       - key: DEMO_MODE
         value: "false"
       - key: SCHEDULER_ENABLED
@@ -25,3 +27,10 @@ services:
         value: "false"
       - key: TELEGRAM_MODE
         value: "off"
+
+databases:
+  - name: netwatch-db
+    databaseName: netwatch
+    user: netwatch
+    plan: free
+    region: frankfurt
