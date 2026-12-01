@@ -78,7 +78,7 @@ Preserve these endpoints:
 3. `GET /api/v1/admin/status`
 4. `GET /health`
 
-Report channels are `web`, `telegram`, `whatsapp` and `seed`. The WhatsApp value is reserved and does not enable a WhatsApp integration.
+Report channels are `web`, `android`, `telegram`, `whatsapp` and `seed`. The WhatsApp value is reserved and does not enable a WhatsApp integration. Android reports may include optional phone signal readings with the user's submitted observation.
 
 ## Checks
 

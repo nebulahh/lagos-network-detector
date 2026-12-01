@@ -9,7 +9,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
-from app.models import GeocodeCache, Report, SyncLog
+from app.models import GeocodeCache, Report, SignalObservation, SyncLog
 from app.timeutil import utcnow
 
 logger = logging.getLogger(__name__)
@@ -29,9 +29,17 @@ async def run_retention_job(session: AsyncSession) -> dict[str, Any]:
         cache_cutoff = now - timedelta(days=180)
 
         reports = await session.execute(delete(Report).where(Report.occurred_at < report_cutoff))
+        signal_observations = await session.execute(
+            delete(SignalObservation).where(SignalObservation.created_at < report_cutoff)
+        )
         syncs = await session.execute(delete(SyncLog).where(SyncLog.started_at < sync_cutoff))
         caches = await session.execute(delete(GeocodeCache).where(GeocodeCache.fetched_at < cache_cutoff))
-        deleted = int(reports.rowcount or 0) + int(syncs.rowcount or 0) + int(caches.rowcount or 0)
+        deleted = (
+            int(reports.rowcount or 0)
+            + int(signal_observations.rowcount or 0)
+            + int(syncs.rowcount or 0)
+            + int(caches.rowcount or 0)
+        )
 
         log.status = "success"
         log.records_processed = deleted

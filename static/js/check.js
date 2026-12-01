@@ -138,7 +138,7 @@
         params.set("area_name", area);
       }
       try {
-        window.history.replaceState(null, "", "/check.html?" + params.toString());
+        window.history.replaceState(null, "", "/coverage.html?" + params.toString());
       } catch (_error) {
         /* non-fatal */
       }

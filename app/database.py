@@ -5,7 +5,7 @@ import logging
 from collections.abc import AsyncGenerator
 from typing import Any
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -88,7 +88,20 @@ async def init_db() -> None:
     engine = get_engine()
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        await conn.run_sync(_add_signal_columns)
     logger.info("Database tables created/verified")
+
+
+def _add_signal_columns(sync_connection) -> None:  # type: ignore[no-untyped-def]
+    """Add optional Android readings to databases created before the prototype."""
+    columns = {column["name"] for column in inspect(sync_connection).get_columns("reports")}
+    for name, sql_type in (
+        ("signal_dbm", "INTEGER"),
+        ("signal_level", "INTEGER"),
+        ("radio_technology", "VARCHAR(12)"),
+    ):
+        if name not in columns:
+            sync_connection.exec_driver_sql(f"ALTER TABLE reports ADD COLUMN {name} {sql_type}")
 
 
 async def reset_engine() -> None:

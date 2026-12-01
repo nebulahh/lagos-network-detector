@@ -26,12 +26,13 @@ The checker resolves an area name or uses coordinates. It gathers reports within
 
 ### Tables
 
-1. `reports` stores the carrier, issue, time, rounded location, area, channel and rotating hash.
-2. `towers` stores cell records from OpenCellID.
-3. `incidents` stores NCC outage records.
-4. `area_scores` stores materialised scores by grid cell and carrier.
-5. `sync_logs` stores job status, counts and errors.
-6. `geocode_cache` stores geocoding results and misses.
+1. `reports` stores the carrier, issue, time, rounded location, area, channel and rotating hash. Android reports may also store the signal level, dBm reading and radio technology when the phone provides them.
+2. `signal_observations` stores opted in Android readings separately from user confirmed service reports. This data does not affect coverage scores.
+3. `towers` stores cell records from OpenCellID.
+4. `incidents` stores NCC outage records.
+5. `area_scores` stores materialised scores by grid cell and carrier.
+6. `sync_logs` stores job status, counts and errors.
+7. `geocode_cache` stores geocoding results and misses.
 
 The source code defines the columns and indexes in `app/models.py`.
 
@@ -84,6 +85,8 @@ Each job writes a `sync_logs` row. Jobs can be triggered from the command line o
 The app rounds coordinates to three decimal places. It stores no names, phone numbers, raw IP addresses, raw user agent strings or Telegram identifiers. It stores a rotating HMAC hash for rate limits and duplicate checks.
 
 The API validates the Lagos bounds and report time. It allows five reports per hash per hour and rejects repeats from the same carrier, grid cell and clock hour. Public APIs return aggregates only.
+
+Automatic Android readings are opt in, rate limited to 24 per day per rotating hash, and kept apart from user reports. They do not change service scores. Coordinates are resolved from the selected area and rounded before storage. WorkManager keeps queued submissions on the phone and retries when a network is available.
 
 The operator must review the lawful basis, retention period, controller duties and service providers under the Nigeria Data Protection Act 2023 before public use.
 

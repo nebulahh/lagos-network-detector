@@ -18,7 +18,7 @@ Set `DEMO_MODE=true` in `.env` to use the labelled sample data. Set `REPORTER_HA
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-Open <http://127.0.0.1:8000>. The report form is at `/report.html`, the area checker at `/check.html`, the operator page at `/admin`, and the liveness check at `/health`.
+Open <http://127.0.0.1:8000>. Start a check on the homepage and see its result at `/coverage.html`. Submit reports at `/report.html`, use the operator page at `/admin`, and check liveness at `/health`.
 
 If an old virtual environment is broken, close any process using it and remove that folder before creating it again. Do not create a new environment on top of an existing one.
 
@@ -29,6 +29,16 @@ People can report when service is working or report no signal, no data, both, or
 Checks show nearby reports of working service and problems, the latest report, confidence, risk level and any matching NCC incident. The risk score compares time weighted problem reports with all reports. Fewer than three observations produces an unknown result. Problem reports across three or more weeks are classified as structural. A recent cluster or active incident is classified as temporary.
 
 Demo reports are synthetic and labelled. Real reports replace demo data in checks. Turn demo mode off before collecting real reports.
+
+## Android prototype
+
+The native Android prototype reads the phone's current cellular signal while open. It does not need location permission. The user enters an area and chooses when to submit a report. If Android provides them, the app sends the signal level, dBm value and radio type with that report. Users can also opt in to send one separate signal reading each hour while they use the app. These readings do not claim that service works or fails and do not affect coverage scores.
+
+Reports are stored in Android WorkManager and wait for a usable network. WorkManager retries temporary failures with backoff and keeps work across app restarts. An internet outage means the app cannot reach the server at that moment. It can still save the report on the phone and send it later.
+
+Open the `android` folder in Android Studio and run the `app` configuration on an emulator or Android phone. The default API address is `http://10.0.2.2:8000` for an Android emulator when the FastAPI server runs on the same computer. For a phone on the same network, set the API address to the computer's local address and run Uvicorn with `--host 0.0.0.0`. Keep this prototype on a trusted network. A public deployment must use HTTPS.
+
+The Android app source channel and signal fields are optional. Web and Telegram reports continue to work without them. The operator page shows readings for Android reports.
 
 ## Configuration
 

@@ -24,6 +24,9 @@ class ReportCreate(BaseModel):
     lat: float = Field(..., description="Latitude inside the Lagos metro bounding box")
     lon: float = Field(..., description="Longitude inside the Lagos metro bounding box")
     area_name: str | None = Field(default=None, max_length=120)
+    signal_dbm: int | None = Field(default=None, ge=-160, le=0)
+    signal_level: int | None = Field(default=None, ge=0, le=4)
+    radio_technology: str | None = Field(default=None, max_length=12)
     occurred_at: datetime | None = Field(
         default=None,
         description="When the failure occurred. Omit for now; up to 24 hours ago.",
@@ -76,6 +79,17 @@ class ReportCreate(BaseModel):
         cleaned = " ".join(value.split())[:120]
         return cleaned or None
 
+    @field_validator("radio_technology", mode="before")
+    @classmethod
+    def _radio_technology(cls, value: Any) -> str | None:
+        if value is None:
+            return None
+        cleaned = str(value).strip().lower()
+        allowed = {"gsm", "cdma", "wcdma", "tdscdma", "lte", "nr", "unknown"}
+        if cleaned not in allowed:
+            raise ValueError("Choose a supported radio technology or leave it empty.")
+        return cleaned
+
     @model_validator(mode="after")
     def _occurred_at(self) -> "ReportCreate":
         now = utcnow()
@@ -89,6 +103,51 @@ class ReportCreate(BaseModel):
             raise ValueError(f"Reports can look back at most {MAX_RETROSPECTIVE_HOURS} hours.")
         self.occurred_at = occurred
         return self
+
+
+class SignalObservationCreate(BaseModel):
+    carrier: str
+    area_name: str = Field(..., min_length=2, max_length=120)
+    signal_dbm: int | None = Field(default=None, ge=-160, le=0)
+    signal_level: int = Field(..., ge=0, le=4)
+    radio_technology: str | None = Field(default=None, max_length=12)
+    internet_transport: str = Field(default="other", max_length=12)
+    internet_validated: bool = False
+    observed_at: datetime | None = None
+
+    @field_validator("carrier", mode="before")
+    @classmethod
+    def _carrier(cls, value: Any) -> str:
+        canonical = normalize_carrier(str(value) if value is not None else None)
+        if canonical is None:
+            raise ValueError("Choose MTN, Airtel, Glo or T2.")
+        return canonical
+
+    @field_validator("area_name")
+    @classmethod
+    def _area_name(cls, value: str) -> str:
+        cleaned = " ".join(value.split())[:120]
+        if len(cleaned) < 2:
+            raise ValueError("Enter an area in Lagos.")
+        return cleaned
+
+    @field_validator("radio_technology", mode="before")
+    @classmethod
+    def _radio_technology(cls, value: Any) -> str | None:
+        if value is None:
+            return None
+        cleaned = str(value).strip().lower()
+        if cleaned not in {"gsm", "cdma", "wcdma", "tdscdma", "lte", "nr", "unknown"}:
+            raise ValueError("Choose a supported radio technology or leave it empty.")
+        return cleaned
+
+    @field_validator("internet_transport", mode="before")
+    @classmethod
+    def _internet_transport(cls, value: Any) -> str:
+        cleaned = str(value or "other").strip().lower()
+        if cleaned not in {"wifi", "mobile", "ethernet", "none", "other"}:
+            raise ValueError("Choose a supported connection type.")
+        return cleaned
 
 
 class ReportResponse(BaseModel):
@@ -185,6 +244,22 @@ class RecentReportOut(BaseModel):
     occurred_at: datetime
     is_retrospective: bool
     is_seed: bool
+    signal_dbm: int | None = None
+    signal_level: int | None = None
+    radio_technology: str | None = None
+
+
+class RecentSignalObservationOut(BaseModel):
+    id: int
+    carrier: str
+    area_name: str
+    signal_dbm: int | None
+    signal_level: int
+    radio_technology: str | None
+    internet_transport: str
+    internet_validated: bool
+    observed_at: datetime
+    created_at: datetime
 
 
 class JobTriggerResponse(BaseModel):

@@ -10,8 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Report
-from app.schemas import AdminStatusResponse, JobTriggerResponse, RecentReportOut
+from app.models import Report, SignalObservation
+from app.schemas import AdminStatusResponse, JobTriggerResponse, RecentReportOut, RecentSignalObservationOut
 from app.services.status import build_status
 from app.timeutil import ensure_utc
 
@@ -55,8 +55,40 @@ async def recent_reports(
             occurred_at=ensure_utc(row.occurred_at),  # type: ignore[arg-type]
             is_retrospective=row.is_retrospective,
             is_seed=row.is_seed,
+            signal_dbm=row.signal_dbm,
+            signal_level=row.signal_level,
+            radio_technology=row.radio_technology,
         )
         for row in rows
+    ]
+
+
+@router.get(
+    "/admin/recent-signal-observations",
+    response_model=list[RecentSignalObservationOut],
+    dependencies=[Depends(require_admin)],
+)
+async def recent_signal_observations(
+    limit: int = Query(default=25, ge=1, le=100),
+    db: AsyncSession = Depends(get_db),
+) -> list[RecentSignalObservationOut]:
+    result = await db.execute(
+        select(SignalObservation).order_by(SignalObservation.created_at.desc()).limit(limit)
+    )
+    return [
+        RecentSignalObservationOut(
+            id=row.id,
+            carrier=row.carrier,
+            area_name=row.area_name,
+            signal_dbm=row.signal_dbm,
+            signal_level=row.signal_level,
+            radio_technology=row.radio_technology,
+            internet_transport=row.internet_transport,
+            internet_validated=row.internet_validated,
+            observed_at=ensure_utc(row.observed_at),  # type: ignore[arg-type]
+            created_at=ensure_utc(row.created_at),  # type: ignore[arg-type]
+        )
+        for row in result.scalars().all()
     ]
 
 

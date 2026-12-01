@@ -248,7 +248,7 @@
         const checkParams = new URLSearchParams();
         if (report.area_name) checkParams.set("area_name", report.area_name);
         checkParams.set("carrier", report.carrier);
-        successCheck.href = "/check.html?" + checkParams.toString();
+        successCheck.href = "/coverage.html?" + checkParams.toString();
         form.hidden = true;
         success.hidden = false;
         success.scrollIntoView({ behavior: "smooth", block: "start" });

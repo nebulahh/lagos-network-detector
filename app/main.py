@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 from fastapi import FastAPI, Request
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -122,6 +123,12 @@ def create_app() -> FastAPI:
             version=current.app_version,
             demo_mode=current.demo_mode,
         )
+
+    @app.get("/check.html", include_in_schema=False)
+    async def old_check_page(request: Request):
+        query = request.url.query
+        destination = "/coverage.html" + ("?" + query if query else "")
+        return RedirectResponse(destination, status_code=307)
 
     if STATIC_DIR.exists():
         app.mount("/", StaticFiles(directory=str(STATIC_DIR), html=True), name="static")

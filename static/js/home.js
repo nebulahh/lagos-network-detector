@@ -79,7 +79,7 @@
         }
         params.set("area_name", area);
       }
-      window.location.assign("/check.html?" + params.toString());
+      window.location.assign("/coverage.html?" + params.toString());
     });
   });
 })();

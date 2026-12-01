@@ -43,6 +43,10 @@ class Report(Base):
     area_name: Mapped[str | None] = mapped_column(String(120), nullable=True)
     grid_cell_id: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
 
+    signal_dbm: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    signal_level: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    radio_technology: Mapped[str | None] = mapped_column(String(12), nullable=True)
+
     source_channel: Mapped[str] = mapped_column(String(20), nullable=False, default="web")
     reporter_hash: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
     is_seed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
@@ -61,6 +65,33 @@ class Report(Base):
 
     def __repr__(self) -> str:
         return f"<Report id={self.id} carrier={self.carrier} cell={self.grid_cell_id}>"
+
+
+class SignalObservation(Base):
+    """An opt in Android radio and connectivity reading, separate from user reports."""
+
+    __tablename__ = "signal_observations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    observed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+    carrier: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    area_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    lat: Mapped[float] = mapped_column(Float, nullable=False)
+    lon: Mapped[float] = mapped_column(Float, nullable=False)
+    grid_cell_id: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    signal_dbm: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    signal_level: Mapped[int] = mapped_column(Integer, nullable=False)
+    radio_technology: Mapped[str | None] = mapped_column(String(12), nullable=True)
+    internet_transport: Mapped[str] = mapped_column(String(12), nullable=False)
+    internet_validated: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    reporter_hash: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    source_channel: Mapped[str] = mapped_column(String(20), nullable=False, default="android")
+
+    __table_args__ = (
+        Index("ix_signal_obs_cell_carrier_time", "grid_cell_id", "carrier", "observed_at"),
+        Index("ix_signal_obs_reporter_created", "reporter_hash", "created_at"),
+    )
 
 
 class Tower(Base):

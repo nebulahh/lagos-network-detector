@@ -35,6 +35,9 @@ ncc.html
 Thumbs.db
 .idea/
 .vscode/
+.gradle/
+local.properties
+**/build/
 
 # Local test/smoke artifacts
 smoke-*.json

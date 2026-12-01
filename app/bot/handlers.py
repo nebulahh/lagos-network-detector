@@ -157,7 +157,7 @@ def format_check(result: dict) -> str:
     web = get_settings().public_base_url.rstrip("/")
     carrier_key = result.get("carrier") or result.get("carrier_display") or ""
     lines.append(
-        f"Details: {web}/check.html?area={quote(area)}&carrier={quote(carrier_key)}"
+        f"Details: {web}/coverage.html?area={quote(area)}&carrier={quote(carrier_key)}"
     )
     return "\n".join(lines)
 

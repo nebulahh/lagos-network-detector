@@ -21,6 +21,7 @@
     const serverTime = document.getElementById("server-time");
     const syncBody = document.getElementById("sync-body");
     const recentBody = document.getElementById("recent-body");
+    const signalObservationsBody = document.getElementById("signal-observations-body");
     const jobMessage = document.getElementById("job-message");
     let key = sessionStorage.getItem("netwatch_admin_key") || "";
 
@@ -108,7 +109,7 @@
       if (!rows || !rows.length) {
         const row = document.createElement("tr");
         const cell = document.createElement("td");
-        cell.colSpan = 5;
+        cell.colSpan = 6;
         cell.textContent = "No reports yet.";
         row.appendChild(cell);
         recentBody.appendChild(row);
@@ -135,6 +136,16 @@
         channel.textContent = report.source_channel + (report.is_retrospective ? " · retro" : "");
         row.appendChild(channel);
 
+        const signal = document.createElement("td");
+        if (report.signal_dbm !== null && report.signal_dbm !== undefined) {
+          signal.textContent = report.signal_dbm + " dBm" + (report.radio_technology ? " · " + report.radio_technology.toUpperCase() : "");
+        } else if (report.signal_level !== null && report.signal_level !== undefined) {
+          signal.textContent = "Level " + report.signal_level + " of 4" + (report.radio_technology ? " · " + report.radio_technology.toUpperCase() : "");
+        } else {
+          signal.textContent = "No reading";
+        }
+        row.appendChild(signal);
+
         const occurred = document.createElement("td");
         occurred.textContent = NW.formatAgo(report.occurred_at);
         occurred.title = NW.formatDateTime(report.occurred_at);
@@ -144,7 +155,40 @@
       });
     }
 
-    function render(status, recent) {
+    function renderSignalObservations(rows) {
+      signalObservationsBody.replaceChildren();
+      if (!rows || !rows.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No opted in readings yet.";
+        row.appendChild(cell);
+        signalObservationsBody.appendChild(row);
+        return;
+      }
+      rows.forEach((observation) => {
+        const row = document.createElement("tr");
+        const values = [
+          observation.carrier,
+          observation.area_name,
+          (observation.signal_dbm === null ? "Level " + observation.signal_level + " of 4" : observation.signal_dbm + " dBm")
+            + (observation.radio_technology ? " · " + observation.radio_technology.toUpperCase() : ""),
+          observation.internet_validated
+            ? observation.internet_transport + " internet"
+            : "Not verified",
+          NW.formatAgo(observation.observed_at)
+        ];
+        values.forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.appendChild(cell);
+        });
+        row.lastElementChild.title = NW.formatDateTime(observation.observed_at);
+        signalObservationsBody.appendChild(row);
+      });
+    }
+
+    function render(status, recent, signalObservations) {
       clearError();
       gate.hidden = true;
       dashboard.hidden = false;
@@ -194,16 +238,18 @@
 
       renderSync(status.last_sync || {});
       renderRecent(recent);
+      renderSignalObservations(signalObservations);
     }
 
     async function load() {
       clearError();
       try {
-        const [status, recent] = await Promise.all([
+        const [status, recent, signalObservations] = await Promise.all([
           NW.api("/api/v1/admin/status", { headers: headers() }),
           NW.api("/api/v1/admin/recent-reports?limit=25", { headers: headers() }),
+          NW.api("/api/v1/admin/recent-signal-observations?limit=25", { headers: headers() }),
         ]);
-        render(status, recent);
+        render(status, recent, signalObservations);
       } catch (error) {
         if (error.status === 401) {
           sessionStorage.removeItem("netwatch_admin_key");

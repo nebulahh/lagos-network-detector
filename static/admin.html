@@ -23,7 +23,7 @@
         <span class="brand-word">NetWatch<span class="brand-city">Lagos</span></span>
       </a>
       <nav class="header-nav" aria-label="Main">
-        <a class="nav-link" href="/check.html">Check</a>
+        <a class="nav-link" href="/coverage.html">Check</a>
         <a class="nav-link nav-link--accent" href="/report.html">Report</a>
       </nav>
     </div>
@@ -124,8 +124,21 @@
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>Carrier</th><th>Issue</th><th>Area</th><th>Channel</th><th>Occurred</th></tr></thead>
+            <thead><tr><th>Carrier</th><th>Issue</th><th>Area</th><th>Channel</th><th>Signal</th><th>Occurred</th></tr></thead>
             <tbody id="recent-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="admin-section" aria-labelledby="signal-observations-title">
+        <div class="section-heading section-heading--row">
+          <h2 id="signal-observations-title">Android readings</h2>
+          <span class="small-muted">Opt in measurements, separate from service reports</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Carrier</th><th>Area</th><th>Radio signal</th><th>Internet</th><th>Observed</th></tr></thead>
+            <tbody id="signal-observations-body"></tbody>
           </table>
         </div>
       </section>
@@ -135,7 +148,7 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <nav class="footer-links" aria-label="Footer">
-        <a href="/check.html">Check an area</a>
+        <a href="/coverage.html">Check an area</a>
         <a href="/report.html">Report a problem</a>
         <a href="/privacy.html">Privacy</a>
         <a href="/admin.html">Operator</a>
